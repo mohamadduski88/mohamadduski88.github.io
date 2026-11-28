@@ -161,7 +161,7 @@
   /* ADD YOURS */
   .add-yours-card{background:var(--card);border:1px solid var(--card-border);border-radius:24px;box-shadow:var(--card-shadow);padding:22px;text-align:center;margin-top:12px}
   .add-yours-card p{margin:6px auto 0;color:var(--muted);font-size:.93rem;max-width:52ch}
-  .add-yours-btn{margin-top:16px;width:100%;background:#c9a44e;color:#1d1503;border:1px solid rgba(125,95,22,.35);border-radius:999px;padding:13px 20px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .add-yours-btn{margin-top:16px;width:100%;background:#c9a44e;color:#1d1503;border:1px solid rgba(125,95,22,.35);border-radius:999px;padding:13px 20px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;min-height:44px}
   .add-yours-btn:active{transform:scale(.99)}
   .modal{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:0}
   .modal[hidden]{display:none}
@@ -241,11 +241,12 @@
     </div>
     <div class="add-yours-card">
       <div class="label" style="font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--bronze);font-weight:800">Submit a quote</div>
-      <p>Found a quote that should be in this library? Add the name and the quote — it goes straight to Mohamad for approval, and only approved quotes are added to the site.</p>
-      <button class="add-yours-btn" id="openAddYoursBtn" type="button">
+      <p>Found a quote that should be in this library? Tap below and fill in the name (who said it) and the quote, right here on this page — no account and no email needed. Source and your name are optional.</p>
+      <button class="add-yours-btn" id="addYoursBtn" type="button">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         Add yours
       </button>
+      <p style="margin-top:14px">Submissions go to Mohamad here in chat for approval — nothing is published automatically. Only approved quotes are added to the site.</p>
     </div>
 
     <!-- COLLECTIONS AS LINKS -->
@@ -435,46 +436,39 @@
 
 </div>
 
-<!-- ADD YOURS MODAL -->
-<div class="modal" id="addYoursModal" hidden role="dialog" aria-modal="true" aria-labelledby="addYoursTitle">
-  <div class="modal-backdrop" id="addYoursBackdrop"></div>
+<!-- ============ ADD YOURS MODAL ============ -->
+<div class="modal" id="addModal" hidden role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+  <div class="modal-backdrop" id="addModalBackdrop"></div>
   <div class="modal-sheet">
-    <button class="modal-close" id="closeAddYoursBtn" type="button" aria-label="Close">✕</button>
-    <div style="font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--bronze);font-weight:800">For approval</div>
-    <h3 id="addYoursTitle">Add yours</h3>
-    <p class="lead">Fill in who said it and the quote itself. When you tap send, your email app will open with the submission ready — Mohamad receives it and decides whether to approve it for the library.</p>
-
-    <form id="addYoursForm" novalidate>
+    <button class="modal-close" id="addModalClose" type="button" aria-label="Close">✕</button>
+    <h3 id="addModalTitle">Add yours</h3>
+    <p class="lead">Know a line that belongs here? Fill this in — it goes to Mohamad for approval before anything is published.</p>
+    <form id="addForm" novalidate>
       <div class="field">
-        <label for="submitName">Name — who said it?</label>
-        <input id="submitName" name="name" type="text" placeholder="e.g. Marcus Aurelius, Dostoevsky, Ali ibn Abi Talib…" autocomplete="off" required />
-        <div class="hint">The author, emperor, philosopher or source of the quote.</div>
+        <label for="addName">Name — who said it</label>
+        <input id="addName" name="name" type="text" autocomplete="off" placeholder="e.g. Marcus Aurelius" />
       </div>
       <div class="field">
-        <label for="submitQuote">The quote</label>
-        <textarea id="submitQuote" name="quote" placeholder="Type the quote exactly as you found it…" required></textarea>
+        <label for="addQuote">Quote</label>
+        <textarea id="addQuote" name="quote" placeholder="Type the quote exactly as you found it…"></textarea>
       </div>
       <div class="field">
-        <label for="submitSource">Where is it from? <span style="font-weight:600;color:var(--muted)">(optional — helps with approval)</span></label>
-        <input id="submitSource" name="source" type="text" placeholder="e.g. Meditations, Book IV · Crime and Punishment · Quran 2:286" autocomplete="off" />
+        <label for="addSource">Source <span style="font-weight:600;color:var(--muted)">(optional)</span></label>
+        <input id="addSource" name="source" type="text" autocomplete="off" placeholder="e.g. Meditations, Book IV" />
+        <div class="hint">Where the quote comes from — a book, a speech, a collection.</div>
       </div>
       <div class="field">
-        <label for="submitYourName">Your name <span style="font-weight:600;color:var(--muted)">(optional)</span></label>
-        <input id="submitYourName" name="yourName" type="text" placeholder="So Mohamad knows who sent it" autocomplete="name" />
+        <label for="addSender">Your name <span style="font-weight:600;color:var(--muted)">(optional)</span></label>
+        <input id="addSender" name="sender_name" type="text" autocomplete="off" placeholder="So Mohamad knows who sent it" />
       </div>
-
-      <div class="form-error" id="addYoursError">Please add both a name and the quote before sending.</div>
-
-      <div class="success-box" id="addYoursSuccess">
-        <p><strong>Ready to send.</strong> Your email app should have opened with your quote addressed to Mohamad. Press send in there and he’ll review it — approved quotes get added to the library on the next update. If your email app didn’t open, use “Copy submission” below and paste it into an email to <strong>ymohamad9k@proton.me</strong>.</p>
+      <div class="form-error" id="addError" role="alert"></div>
+      <div class="success-box" id="addSuccess">
+        <p><strong>Sent ✓</strong> Thanks — your quote is with Mohamad now. He reviews every submission here in chat, and only approved quotes are added to the site.</p>
       </div>
-
       <div class="modal-actions">
-        <button class="primary" type="submit">Send to Mohamad for approval</button>
-        <button class="ghosty" type="button" id="copySubmissionBtn">Copy submission instead</button>
-        <button class="ghosty" type="button" id="cancelAddYoursBtn">Cancel</button>
+        <button class="primary" id="addSubmitBtn" type="submit">Send for approval</button>
+        <button class="ghosty" id="addCancelBtn" type="button">Cancel</button>
       </div>
-      <p style="margin:12px 0 0;font-size:.82rem;color:var(--muted);text-align:center">Nothing is published automatically. Every submission is reviewed first.</p>
     </form>
   </div>
 </div>
@@ -1192,69 +1186,74 @@ function copyText(t){
   }
 }
 
-// ---------- ADD YOURS ----------
-var addModal = document.getElementById('addYoursModal');
-var addForm = document.getElementById('addYoursForm');
-var addError = document.getElementById('addYoursError');
-var addSuccess = document.getElementById('addYoursSuccess');
-var OWNER_EMAIL = 'ymohamad9k@proton.me';
-function openAddYours(){
+/* ADD YOURS — in-page form, submits straight to Supabase, no redirect */
+var SUPABASE_URL = 'https://godtedzcxnsgypmifssl.supabase.co';
+var SUPABASE_KEY = 'sb_publishable_1BLwCs1f9POhv_8YlSdVrg_ASR0pS5h';
+var addModal = document.getElementById('addModal');
+var addForm = document.getElementById('addForm');
+var addError = document.getElementById('addError');
+var addSuccess = document.getElementById('addSuccess');
+var addSubmitBtn = document.getElementById('addSubmitBtn');
+
+function openAddModal(){
   addModal.hidden = false;
   document.body.style.overflow = 'hidden';
-  setTimeout(function(){ document.getElementById('submitName').focus(); }, 50);
+  setTimeout(function(){ document.getElementById('addName').focus(); }, 60);
 }
-function closeAddYours(){
+function closeAddModal(){
   addModal.hidden = true;
   document.body.style.overflow = '';
-  addError.classList.remove('show');
 }
-document.getElementById('openAddYoursBtn').addEventListener('click', openAddYours);
-document.getElementById('closeAddYoursBtn').addEventListener('click', closeAddYours);
-document.getElementById('cancelAddYoursBtn').addEventListener('click', closeAddYours);
-document.getElementById('addYoursBackdrop').addEventListener('click', closeAddYours);
-document.addEventListener('keydown', function(e){ if(e.key==='Escape' && !addModal.hidden) closeAddYours(); });
-function buildSubmission(){
-  var name = document.getElementById('submitName').value.trim();
-  var quote = document.getElementById('submitQuote').value.trim();
-  var source = document.getElementById('submitSource').value.trim();
-  var yourName = document.getElementById('submitYourName').value.trim();
-  return {name:name, quote:quote, source:source, yourName:yourName};
-}
-function submissionText(d){
-  var lines = [];
-  lines.push('New quote submission for Ancient Quotes');
-  lines.push('');
-  lines.push('Name (who said it): ' + d.name);
-  lines.push('Quote: "' + d.quote + '"');
-  if(d.source) lines.push('Source: ' + d.source);
-  if(d.yourName) lines.push('Submitted by: ' + d.yourName);
-  lines.push('');
-  lines.push('— Sent from the Add yours form on Ancient Quotes. Please review and approve if it fits the library.');
-  return lines.join('\n');
+document.getElementById('addYoursBtn').addEventListener('click', openAddModal);
+document.getElementById('addModalClose').addEventListener('click', closeAddModal);
+document.getElementById('addModalBackdrop').addEventListener('click', closeAddModal);
+document.getElementById('addCancelBtn').addEventListener('click', closeAddModal);
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && !addModal.hidden) closeAddModal();
+});
+
+function showAddError(msg){
+  addError.textContent = msg;
+  addError.classList.add('show');
 }
 addForm.addEventListener('submit', function(e){
   e.preventDefault();
-  var d = buildSubmission();
-  if(!d.name || !d.quote){ addError.classList.add('show'); addSuccess.classList.remove('show'); return; }
   addError.classList.remove('show');
-  var subject = 'Add yours: Quote by ' + d.name + ' — for approval';
-  var mailto = 'mailto:' + OWNER_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(submissionText(d));
-  addSuccess.classList.add('show');
-  // Open the visitor's email app with the submission pre-filled to the owner.
-  var mailLink = document.createElement('a');
-  mailLink.href = mailto;
-  document.body.appendChild(mailLink);
-  mailLink.click();
-  document.body.removeChild(mailLink);
-});
-document.getElementById('copySubmissionBtn').addEventListener('click', function(){
-  var d = buildSubmission();
-  if(!d.name || !d.quote){ addError.classList.add('show'); return; }
-  addError.classList.remove('show');
-  copyText(submissionText(d));
-  addSuccess.classList.add('show');
-  toast.textContent = 'Submission copied — paste it in an email to Mohamad ✓';
-  setTimeout(function(){ toast.textContent = 'Copied ✓'; }, 2400);
+  addSuccess.classList.remove('show');
+  var name = document.getElementById('addName').value.trim();
+  var quote = document.getElementById('addQuote').value.trim();
+  var source = document.getElementById('addSource').value.trim();
+  var sender = document.getElementById('addSender').value.trim();
+  if(!name){ showAddError('Please add the name — who said it.'); document.getElementById('addName').focus(); return; }
+  if(!quote){ showAddError('Please add the quote itself.'); document.getElementById('addQuote').focus(); return; }
+  addSubmitBtn.disabled = true;
+  addSubmitBtn.textContent = 'Sending…';
+  fetch(SUPABASE_URL + '/rest/v1/quote_submissions', {
+    method: 'POST',
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': 'Bearer ' + SUPABASE_KEY,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=minimal'
+    },
+    body: JSON.stringify({
+      name: name,
+      quote: quote,
+      source: source ? source : null,
+      sender_name: sender ? sender : null,
+      status: 'pending'
+    })
+  }).then(function(res){
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    addForm.reset();
+    addSuccess.classList.add('show');
+    addSubmitBtn.disabled = false;
+    addSubmitBtn.textContent = 'Send for approval';
+  }).catch(function(){
+    showAddError('Something went wrong sending that — please check your connection and try again.');
+    addSubmitBtn.disabled = false;
+    addSubmitBtn.textContent = 'Send for approval';
+  });
 });
 
 showRoute();
