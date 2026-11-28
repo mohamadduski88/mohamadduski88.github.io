@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Quote Submissions Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #0e0d0b;
+        --surface: #171512;
+        --surface-2: #1e1b17;
+        --line: #2c2822;
+        --ink: #ece5d8;
+        --ink-dim: #a89e8c;
+        --ink-faint: #7d7462;
+        --gold: #c9a24b;
+        --gold-soft: rgba(201, 162, 75, 0.14);
+        --green: #7fb069;
+        --green-soft: rgba(127, 176, 105, 0.14);
+        --red: #d1604f;
+        --red-soft: rgba(209, 96, 79, 0.14);
+        --amber: #d9a441;
+        --amber-soft: rgba(217, 164, 65, 0.13);
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Source Sans 3", system-ui, -apple-system, sans-serif;
+        font-size: 16px;
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
+      }
+      button { min-height: 2.25rem; font-family: inherit; cursor: pointer; }
+
+      .wrap { max-width: 760px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+
+      /* ---------- Header ---------- */
+      header { padding: 0.5rem 0 1.1rem; border-bottom: 1px solid var(--line); }
+      h1 {
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-weight: 600;
+        font-size: 1.9rem;
+        margin: 0 0 0.15rem;
+        letter-spacing: 0.01em;
+      }
+      .sub { color: var(--ink-dim); margin: 0; font-size: 0.95rem; }
+
+      .status-row {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem;
+        margin-top: 1rem;
+      }
+      .pending-pill {
+        display: inline-flex; align-items: baseline; gap: 0.45rem;
+        background: var(--gold-soft); border: 1px solid rgba(201,162,75,0.45);
+        color: var(--gold); border-radius: 999px; padding: 0.3rem 0.85rem;
+        font-weight: 600; font-size: 0.95rem;
+      }
+      .pending-pill .num { font-size: 1.25rem; font-weight: 700; line-height: 1; }
+      .pending-pill.none { background: var(--surface-2); border-color: var(--line); color: var(--ink-dim); }
+      .live-dot {
+        display: inline-flex; align-items: center; gap: 0.45rem;
+        color: var(--ink-dim); font-size: 0.88rem;
+      }
+      .live-dot .dot {
+        width: 9px; height: 9px; border-radius: 50%; background: var(--ink-faint);
+        flex: none;
+      }
+      .live-dot.on .dot { background: var(--green); box-shadow: 0 0 0 0 rgba(127,176,105,0.5); animation: pulse 2s infinite; }
+      .live-dot.err .dot { background: var(--red); }
+      @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(127,176,105,0.45); }
+        70% { box-shadow: 0 0 0 7px rgba(127,176,105,0); }
+        100% { box-shadow: 0 0 0 0 rgba(127,176,105,0); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .live-dot.on .dot { animation: none; }
+        .card.fresh { animation: none !important; }
+      }
+      .refresh-btn {
+        margin-left: auto;
+        background: var(--surface-2); color: var(--ink);
+        border: 1px solid var(--line); border-radius: 8px;
+        padding: 0.35rem 0.9rem; font-size: 0.9rem; font-weight: 600;
+      }
+      .refresh-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+      /* ---------- Tabs ---------- */
+      .tabs {
+        display: flex; gap: 0.4rem; flex-wrap: wrap;
+        margin: 1.1rem 0 1rem;
+      }
+      .tab {
+        background: transparent; color: var(--ink-dim);
+        border: 1px solid var(--line); border-radius: 999px;
+        padding: 0.35rem 1rem; font-size: 0.92rem; font-weight: 600;
+      }
+      .tab .cnt { color: var(--ink-faint); font-weight: 400; margin-left: 0.3rem; }
+      .tab[aria-selected="true"] {
+        background: var(--gold); border-color: var(--gold); color: #17130a;
+      }
+      .tab[aria-selected="true"] .cnt { color: rgba(23,19,10,0.65); }
+
+      /* ---------- Cards ---------- */
+      .list { display: flex; flex-direction: column; gap: 0.8rem; }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 1rem 1.1rem 0.9rem;
+      }
+      .card.fresh { animation: freshIn 0.9s ease-out; border-color: var(--gold); }
+      @keyframes freshIn {
+        0% { background: var(--gold-soft); transform: translateY(-4px); }
+        100% { background: var(--surface); transform: translateY(0); }
+      }
+      .card-top {
+        display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem;
+      }
+      .who {
+        font-weight: 700; font-size: 1.02rem; color: var(--ink);
+      }
+      .badge {
+        flex: none; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em;
+        text-transform: uppercase; border-radius: 999px; padding: 0.22rem 0.65rem;
+      }
+      .badge.pending { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(217,164,65,0.4); }
+      .badge.approved { background: var(--green-soft); color: var(--green); border: 1px solid rgba(127,176,105,0.4); }
+      .badge.rejected { background: var(--red-soft); color: var(--red); border: 1px solid rgba(209,96,79,0.4); }
+      blockquote {
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 1.35rem; font-weight: 500; line-height: 1.35;
+        margin: 0.55rem 0 0.6rem; color: var(--ink);
+      }
+      blockquote::before { content: "\201C"; color: var(--gold); }
+      blockquote::after { content: "\201D"; color: var(--gold); }
+      .meta {
+        display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem;
+        color: var(--ink-dim); font-size: 0.88rem;
+      }
+      .meta b { color: var(--ink); font-weight: 600; }
+      .meta .k { color: var(--ink-faint); }
+      .actions { display: flex; gap: 0.55rem; margin-top: 0.85rem; }
+      .btn-approve, .btn-reject {
+        border-radius: 8px; padding: 0.4rem 1.15rem;
+        font-size: 0.93rem; font-weight: 700;
+      }
+      .btn-approve { background: var(--green); border: 1px solid var(--green); color: #10160c; }
+      .btn-approve:hover { filter: brightness(1.08); }
+      .btn-reject { background: transparent; border: 1px solid var(--red); color: var(--red); }
+      .btn-reject:hover { background: var(--red-soft); }
+      .btn-approve:disabled, .btn-reject:disabled { opacity: 0.5; cursor: wait; }
+
+      /* ---------- States ---------- */
+      .empty, .loading {
+        border: 1px dashed var(--line); border-radius: 12px;
+        padding: 2.2rem 1rem; text-align: center; color: var(--ink-dim);
+      }
+      .empty .big {
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 1.4rem; color: var(--ink); display: block; margin-bottom: 0.25rem;
+      }
+      .banner {
+        display: none;
+        background: var(--red-soft); border: 1px solid rgba(209,96,79,0.5);
+        color: #f0b8ae; border-radius: 10px; padding: 0.7rem 1rem;
+        font-size: 0.92rem; margin-bottom: 1rem;
+      }
+      .banner.show { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+      .banner-retry {
+        background: transparent; border: 1px solid rgba(209,96,79,0.7); color: #f0b8ae;
+        border-radius: 8px; padding: 0.25rem 0.85rem; font-size: 0.88rem; font-weight: 700;
+        min-height: 2rem; flex: none;
+      }
+      .btn-retry {
+        margin-top: 1rem;
+        background: var(--surface-2); color: var(--gold);
+        border: 1px solid var(--gold); border-radius: 8px;
+        padding: 0.45rem 1.2rem; font-size: 0.95rem; font-weight: 700;
+      }
+      .toast {
+        position: fixed; left: 50%; bottom: 1.1rem; transform: translateX(-50%) translateY(20px);
+        background: var(--gold); color: #17130a; font-weight: 700;
+        padding: 0.6rem 1.2rem; border-radius: 999px; font-size: 0.95rem;
+        opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.5); z-index: 10; max-width: 92vw; text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      footer { margin-top: 2rem; color: var(--ink-faint); font-size: 0.85rem; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>Quote Submissions</h1>
+        <p class="sub">New &ldquo;Add yours&rdquo; submissions from the Ancient Quotes site, as they arrive.</p>
+        <div class="status-row">
+          <span class="pending-pill none" id="pendingPill"><span class="num" id="pendingCount">0</span> pending</span>
+          <span class="live-dot" id="liveStatus"><span class="dot"></span><span id="liveText">Connecting&hellip;</span></span>
+          <button class="refresh-btn" id="refreshBtn" type="button">Refresh now</button>
+        </div>
+      </header>
+
+      <div class="banner" id="banner" role="alert"><span id="bannerText"></span><button class="banner-retry" id="bannerRetry" type="button">Try again</button></div>
+
+      <nav class="tabs" role="tablist" aria-label="Filter submissions">
+        <button class="tab" role="tab" data-filter="pending" aria-selected="true">Pending<span class="cnt" data-count="pending"></span></button>
+        <button class="tab" role="tab" data-filter="approved" aria-selected="false">Approved<span class="cnt" data-count="approved"></span></button>
+        <button class="tab" role="tab" data-filter="rejected" aria-selected="false">Rejected<span class="cnt" data-count="rejected"></span></button>
+        <button class="tab" role="tab" data-filter="all" aria-selected="false">All<span class="cnt" data-count="all"></span></button>
+      </nav>
+
+      <main class="list" id="list">
+        <div class="loading">Loading submissions&hellip;</div>
+      </main>
+
+      <footer>Checks for new submissions every 5 seconds.</footer>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      (function () {
+        var SUPABASE_URL = "https://godtedzcxnsgypmifssl.supabase.co";
+        var SUPABASE_KEY = "sb_publishable_1BLwCs1f9POhv_8YlSdVrg_ASR0pS5h";
+        var REST = SUPABASE_URL + "/rest/v1/quote_submissions";
+        var HEADERS = {
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY
+        };
+
+        var state = {
+          rows: [],
+          filter: "pending",
+          loaded: false,
+          freshIds: {}
+        };
+
+        var listEl = document.getElementById("list");
+        var bannerEl = document.getElementById("banner");
+        var bannerText = document.getElementById("bannerText");
+        var retryTimer = null;
+        var pendingPill = document.getElementById("pendingPill");
+        var pendingCount = document.getElementById("pendingCount");
+        var liveEl = document.getElementById("liveStatus");
+        var liveText = document.getElementById("liveText");
+        var toastEl = document.getElementById("toast");
+        var toastTimer = null;
+
+        function showBanner(msg) {
+          bannerText.textContent = msg;
+          bannerEl.classList.add("show");
+        }
+
+        function scheduleRetry() {
+          clearTimeout(retryTimer);
+          retryTimer = setTimeout(function () { fetchAll(true); }, 3000);
+        }
+        function hideBanner() { bannerEl.classList.remove("show"); }
+
+        function toast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 3200);
+        }
+
+        function setLive(mode, text) {
+          liveEl.className = "live-dot" + (mode ? " " + mode : "");
+          liveText.textContent = text;
+        }
+
+        function esc(s) {
+          return String(s == null ? "" : s)
+            .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        }
+
+        function fmtTime(iso) {
+          var d = new Date(iso);
+          if (isNaN(d.getTime())) return "";
+          var now = new Date();
+          var diffMs = now - d;
+          var mins = Math.floor(diffMs / 60000);
+          var when;
+          if (mins < 1) when = "just now";
+          else if (mins < 60) when = mins + (mins === 1 ? " minute ago" : " minutes ago");
+          else if (diffMs < 86400000) {
+            var hrs = Math.floor(mins / 60);
+            when = hrs + (hrs === 1 ? " hour ago" : " hours ago");
+          } else {
+            when = d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+          }
+          var clock = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+          return when + " · " + clock;
+        }
+
+        function statusOf(row) {
+          var s = (row.status || "pending").toLowerCase();
+          return (s === "approved" || s === "rejected") ? s : "pending";
+        }
+
+        function counts() {
+          var c = { pending: 0, approved: 0, rejected: 0, all: state.rows.length };
+          state.rows.forEach(function (r) { c[statusOf(r)]++; });
+          return c;
+        }
+
+        function render() {
+          var c = counts();
+          pendingCount.textContent = c.pending;
+          pendingPill.classList.toggle("none", c.pending === 0);
+          document.querySelectorAll("[data-count]").forEach(function (el) {
+            el.textContent = "(" + c[el.getAttribute("data-count")] + ")";
+          });
+
+          var rows = state.rows.filter(function (r) {
+            return state.filter === "all" || statusOf(r) === state.filter;
+          });
+
+          if (!state.loaded) {
+            if (state.loadError) {
+              listEl.innerHTML = '<div class="empty"><span class="big">Couldn&rsquo;t reach the submissions</span>Check your connection — the dashboard keeps retrying on its own.<br><button class="btn-retry" type="button" data-action="retry">Try again now</button></div>';
+            } else {
+              listEl.innerHTML = '<div class="loading">Loading submissions&hellip;</div>';
+            }
+            return;
+          }
+          if (rows.length === 0) {
+            var msg = {
+              pending: ["Nothing waiting", "No pending submissions right now. New ones will appear here within seconds."],
+              approved: ["None approved yet", "Submissions you approve will show up here."],
+              rejected: ["None rejected", "Submissions you reject will show up here."],
+              all: ["No submissions yet", "When someone sends a quote from the site, it will appear here within seconds."]
+            }[state.filter];
+            listEl.innerHTML = '<div class="empty"><span class="big">' + msg[0] + "</span>" + msg[1] + "</div>";
+            return;
+          }
+
+          listEl.innerHTML = rows.map(function (r) {
+            var st = statusOf(r);
+            var meta = [];
+            if (r.source) meta.push('<span><span class="k">Source:</span> <b>' + esc(r.source) + "</b></span>");
+            if (r.sender_name) meta.push('<span><span class="k">Sent by:</span> <b>' + esc(r.sender_name) + "</b></span>");
+            meta.push('<span><span class="k">Submitted:</span> ' + esc(fmtTime(r.created_at)) + "</span>");
+            var actions = "";
+            if (st === "pending") {
+              actions = '<div class="actions">' +
+                '<button class="btn-approve" type="button" data-action="approved" data-id="' + esc(r.id) + '">Approve</button>' +
+                '<button class="btn-reject" type="button" data-action="rejected" data-id="' + esc(r.id) + '">Reject</button>' +
+                "</div>";
+            }
+            return '<article class="card' + (state.freshIds[r.id] ? " fresh" : "") + '">' +
+              '<div class="card-top"><span class="who">' + esc(r.name || "Unknown") + "</span>" +
+              '<span class="badge ' + st + '">' + st + "</span></div>" +
+              "<blockquote>" + esc(r.quote || "") + "</blockquote>" +
+              '<div class="meta">' + meta.join("") + "</div>" +
+              actions +
+              "</article>";
+          }).join("");
+        }
+
+        function fetchAll(silent) {
+          return fetch(REST + "?select=*&order=created_at.desc", { headers: HEADERS, cache: "no-store" })
+            .then(function (res) {
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              return res.json();
+            })
+            .then(function (data) {
+              state.loadError = false;
+              clearTimeout(retryTimer);
+              var before = {};
+              state.rows.forEach(function (r) { before[r.id] = true; });
+              var hadLoaded = state.loaded;
+              state.rows = Array.isArray(data) ? data : [];
+              state.loaded = true;
+              hideBanner();
+              setLive("on", "Live — checking every 5 seconds");
+              if (hadLoaded) {
+                state.rows.forEach(function (r) {
+                  if (!before[r.id] && statusOf(r) === "pending") {
+                    state.freshIds[r.id] = true;
+                    setTimeout(function () { delete state.freshIds[r.id]; render(); }, 4000);
+                    toast("New submission from " + (r.sender_name || r.name || "someone"));
+                  }
+                });
+              }
+              render();
+            })
+            .catch(function (err) {
+              state.loadError = true;
+              setLive("err", "Couldn't connect — retrying every 5 seconds");
+              if (!silent || !state.loaded) {
+                showBanner("Couldn't load submissions (" + err.message + "). It keeps retrying on its own — or tap Try again.");
+              }
+              if (!state.loaded) {
+                render();
+                scheduleRetry();
+              }
+            });
+        }
+
+        function setStatus(id, newStatus, btn) {
+          var row = null;
+          state.rows.forEach(function (r) { if (r.id === id) row = r; });
+          if (!row) return;
+          var oldStatus = row.status;
+          row.status = newStatus;
+          render();
+          var buttons = listEl.querySelectorAll("button");
+          buttons.forEach(function (b) { b.disabled = true; });
+
+          fetch(REST + "?id=eq." + encodeURIComponent(id), {
+            method: "PATCH",
+            headers: Object.assign({}, HEADERS, {
+              "Content-Type": "application/json",
+              "Prefer": "return=minimal"
+            }),
+            body: JSON.stringify({ status: newStatus })
+          }).then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            toast(newStatus === "approved" ? "Submission approved" : "Submission rejected");
+            fetchAll(true);
+          }).catch(function (err) {
+            row.status = oldStatus;
+            render();
+            showBanner("Couldn't update that submission (" + err.message + "). Please try again.");
+          });
+        }
+
+        listEl.addEventListener("click", function (e) {
+          var btn = e.target.closest("button[data-action]");
+          if (!btn) return;
+          if (btn.getAttribute("data-action") === "retry") { fetchAll(false); return; }
+          setStatus(btn.getAttribute("data-id"), btn.getAttribute("data-action"), btn);
+        });
+
+        document.getElementById("bannerRetry").addEventListener("click", function () {
+          fetchAll(false);
+        });
+
+        document.querySelectorAll(".tab").forEach(function (tab) {
+          tab.addEventListener("click", function () {
+            state.filter = tab.getAttribute("data-filter");
+            document.querySelectorAll(".tab").forEach(function (t) {
+              t.setAttribute("aria-selected", t === tab ? "true" : "false");
+            });
+            render();
+          });
+        });
+
+        document.getElementById("refreshBtn").addEventListener("click", function () {
+          fetchAll(false);
+        });
+
+        /* ---------- Initial load + 5s polling ----------
+           Submissions load with plain fetch() against the REST endpoint
+           only — no client library. Polling every 5 seconds keeps the list
+           live, and new pending rows get a highlight and a toast. */
+        fetchAll(false);
+        setInterval(function () { fetchAll(true); }, 5000);
+
+        /* Coming back to the dashboard (tab switch, app resume, network
+           returning) refreshes it immediately instead of waiting for the
+           next 5-second check. */
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden) fetchAll(true);
+        });
+        window.addEventListener("focus", function () { fetchAll(true); });
+        window.addEventListener("online", function () { fetchAll(false); });
+      })();
+    </script>
+  </body>
+</html>
