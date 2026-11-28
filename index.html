@@ -158,6 +158,35 @@
   footer{text-align:center;padding:30px 0 8px;color:#cbbd93;font-size:.85rem}
   footer .flourish{font-family:"Cormorant Garamond",serif;font-size:1.3rem;color:#eccf85;display:block;margin-bottom:6px}
 
+  /* ADD YOURS */
+  .add-yours-card{background:var(--card);border:1px solid var(--card-border);border-radius:24px;box-shadow:var(--card-shadow);padding:22px;text-align:center;margin-top:12px}
+  .add-yours-card p{margin:6px auto 0;color:var(--muted);font-size:.93rem;max-width:52ch}
+  .add-yours-btn{margin-top:16px;width:100%;background:#c9a44e;color:#1d1503;border:1px solid rgba(125,95,22,.35);border-radius:999px;padding:13px 20px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .add-yours-btn:active{transform:scale(.99)}
+  .modal{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:0}
+  .modal[hidden]{display:none}
+  .modal-backdrop{position:absolute;inset:0;background:rgba(10,7,2,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  .modal-sheet{position:relative;width:100%;max-width:680px;max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;border:1px solid var(--card-border);box-shadow:0 -12px 40px rgba(0,0,0,.35);padding:22px 20px 26px}
+  @media(min-width:640px){.modal{align-items:center;padding:20px}.modal-sheet{border-radius:24px}}
+  .modal-sheet h3{font-family:"Cormorant Garamond",serif;font-size:1.9rem;line-height:1;margin:4px 0 6px}
+  .modal-sheet .lead{color:var(--muted);font-size:.93rem;margin:0}
+  .field{margin-top:16px;text-align:left}
+  .field label{display:block;font-weight:800;font-size:.88rem;margin-bottom:7px}
+  .field input,.field textarea{width:100%;border:1px solid var(--card-border);border-radius:14px;background:var(--field);color:var(--ink);padding:12px 14px;min-height:48px}
+  .field textarea{min-height:110px;resize:vertical;line-height:1.5}
+  .field .hint{font-size:.82rem;color:var(--muted);margin-top:6px}
+  .modal-actions{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+  .modal-actions button{border-radius:999px;padding:12px 16px;font-weight:800;cursor:pointer}
+  .modal-actions .primary{background:#c9a44e;color:#1d1503;border:1px solid rgba(125,95,22,.35)}
+  .modal-actions .ghosty{background:transparent;color:var(--ink);border:1px solid var(--card-border)}
+  .modal-close{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:999px;border:1px solid var(--card-border);background:transparent;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;line-height:1}
+  .form-error{display:none;background:rgba(180,30,30,.1);border:1px solid rgba(180,30,30,.25);color:#8b1a1a;border-radius:12px;padding:10px 12px;font-size:.9rem;margin-top:14px}
+  @media(prefers-color-scheme:dark){.form-error{color:#ffb4b4;background:rgba(255,100,100,.12)}}
+  .form-error.show{display:block}
+  .success-box{display:none;margin-top:16px;border:1px solid var(--card-border);background:rgba(201,164,78,.12);border-radius:16px;padding:14px;text-align:left}
+  .success-box.show{display:block}
+  .success-box p{margin:0;font-size:.92rem;color:var(--ink)}
+
   .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(20px);background:#241a06;color:#f6ecd2;padding:11px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:50;border:1px solid rgba(255,240,200,.3);box-shadow:0 14px 32px rgba(0,0,0,.4)}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   @media (prefers-reduced-motion: reduce){
@@ -203,6 +232,20 @@
         <button class="ghosty" id="resetCycleBtn" type="button">Start cycle again</button>
         <button class="ghosty" id="copyFeaturedBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copy this quote</button>
       </div>
+    </div>
+
+    <!-- ADD YOURS -->
+    <div class="sec-label">
+      <h2>Know a line that belongs here?</h2>
+      <p>Send it in — Mohamad reviews every submission before it goes live</p>
+    </div>
+    <div class="add-yours-card">
+      <div class="label" style="font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--bronze);font-weight:800">Submit a quote</div>
+      <p>Found a quote that should be in this library? Add the name and the quote — it goes straight to Mohamad for approval, and only approved quotes are added to the site.</p>
+      <button class="add-yours-btn" id="openAddYoursBtn" type="button">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Add yours
+      </button>
     </div>
 
     <!-- COLLECTIONS AS LINKS -->
@@ -390,6 +433,50 @@
     </footer>
   </div>
 
+</div>
+
+<!-- ADD YOURS MODAL -->
+<div class="modal" id="addYoursModal" hidden role="dialog" aria-modal="true" aria-labelledby="addYoursTitle">
+  <div class="modal-backdrop" id="addYoursBackdrop"></div>
+  <div class="modal-sheet">
+    <button class="modal-close" id="closeAddYoursBtn" type="button" aria-label="Close">✕</button>
+    <div style="font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--bronze);font-weight:800">For approval</div>
+    <h3 id="addYoursTitle">Add yours</h3>
+    <p class="lead">Fill in who said it and the quote itself. When you tap send, your email app will open with the submission ready — Mohamad receives it and decides whether to approve it for the library.</p>
+
+    <form id="addYoursForm" novalidate>
+      <div class="field">
+        <label for="submitName">Name — who said it?</label>
+        <input id="submitName" name="name" type="text" placeholder="e.g. Marcus Aurelius, Dostoevsky, Ali ibn Abi Talib…" autocomplete="off" required />
+        <div class="hint">The author, emperor, philosopher or source of the quote.</div>
+      </div>
+      <div class="field">
+        <label for="submitQuote">The quote</label>
+        <textarea id="submitQuote" name="quote" placeholder="Type the quote exactly as you found it…" required></textarea>
+      </div>
+      <div class="field">
+        <label for="submitSource">Where is it from? <span style="font-weight:600;color:var(--muted)">(optional — helps with approval)</span></label>
+        <input id="submitSource" name="source" type="text" placeholder="e.g. Meditations, Book IV · Crime and Punishment · Quran 2:286" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="submitYourName">Your name <span style="font-weight:600;color:var(--muted)">(optional)</span></label>
+        <input id="submitYourName" name="yourName" type="text" placeholder="So Mohamad knows who sent it" autocomplete="name" />
+      </div>
+
+      <div class="form-error" id="addYoursError">Please add both a name and the quote before sending.</div>
+
+      <div class="success-box" id="addYoursSuccess">
+        <p><strong>Ready to send.</strong> Your email app should have opened with your quote addressed to Mohamad. Press send in there and he’ll review it — approved quotes get added to the library on the next update. If your email app didn’t open, use “Copy submission” below and paste it into an email to <strong>ymohamad9k@proton.me</strong>.</p>
+      </div>
+
+      <div class="modal-actions">
+        <button class="primary" type="submit">Send to Mohamad for approval</button>
+        <button class="ghosty" type="button" id="copySubmissionBtn">Copy submission instead</button>
+        <button class="ghosty" type="button" id="cancelAddYoursBtn">Cancel</button>
+      </div>
+      <p style="margin:12px 0 0;font-size:.82rem;color:var(--muted);text-align:center">Nothing is published automatically. Every submission is reviewed first.</p>
+    </form>
+  </div>
 </div>
 
 <div class="toast" id="toast">Copied ✓</div>
@@ -1104,6 +1191,71 @@ function copyText(t){
     document.body.removeChild(ta); done();
   }
 }
+
+// ---------- ADD YOURS ----------
+var addModal = document.getElementById('addYoursModal');
+var addForm = document.getElementById('addYoursForm');
+var addError = document.getElementById('addYoursError');
+var addSuccess = document.getElementById('addYoursSuccess');
+var OWNER_EMAIL = 'ymohamad9k@proton.me';
+function openAddYours(){
+  addModal.hidden = false;
+  document.body.style.overflow = 'hidden';
+  setTimeout(function(){ document.getElementById('submitName').focus(); }, 50);
+}
+function closeAddYours(){
+  addModal.hidden = true;
+  document.body.style.overflow = '';
+  addError.classList.remove('show');
+}
+document.getElementById('openAddYoursBtn').addEventListener('click', openAddYours);
+document.getElementById('closeAddYoursBtn').addEventListener('click', closeAddYours);
+document.getElementById('cancelAddYoursBtn').addEventListener('click', closeAddYours);
+document.getElementById('addYoursBackdrop').addEventListener('click', closeAddYours);
+document.addEventListener('keydown', function(e){ if(e.key==='Escape' && !addModal.hidden) closeAddYours(); });
+function buildSubmission(){
+  var name = document.getElementById('submitName').value.trim();
+  var quote = document.getElementById('submitQuote').value.trim();
+  var source = document.getElementById('submitSource').value.trim();
+  var yourName = document.getElementById('submitYourName').value.trim();
+  return {name:name, quote:quote, source:source, yourName:yourName};
+}
+function submissionText(d){
+  var lines = [];
+  lines.push('New quote submission for Ancient Quotes');
+  lines.push('');
+  lines.push('Name (who said it): ' + d.name);
+  lines.push('Quote: "' + d.quote + '"');
+  if(d.source) lines.push('Source: ' + d.source);
+  if(d.yourName) lines.push('Submitted by: ' + d.yourName);
+  lines.push('');
+  lines.push('— Sent from the Add yours form on Ancient Quotes. Please review and approve if it fits the library.');
+  return lines.join('\n');
+}
+addForm.addEventListener('submit', function(e){
+  e.preventDefault();
+  var d = buildSubmission();
+  if(!d.name || !d.quote){ addError.classList.add('show'); addSuccess.classList.remove('show'); return; }
+  addError.classList.remove('show');
+  var subject = 'Add yours: Quote by ' + d.name + ' — for approval';
+  var mailto = 'mailto:' + OWNER_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(submissionText(d));
+  addSuccess.classList.add('show');
+  // Open the visitor's email app with the submission pre-filled to the owner.
+  var mailLink = document.createElement('a');
+  mailLink.href = mailto;
+  document.body.appendChild(mailLink);
+  mailLink.click();
+  document.body.removeChild(mailLink);
+});
+document.getElementById('copySubmissionBtn').addEventListener('click', function(){
+  var d = buildSubmission();
+  if(!d.name || !d.quote){ addError.classList.add('show'); return; }
+  addError.classList.remove('show');
+  copyText(submissionText(d));
+  addSuccess.classList.add('show');
+  toast.textContent = 'Submission copied — paste it in an email to Mohamad ✓';
+  setTimeout(function(){ toast.textContent = 'Copied ✓'; }, 2400);
+});
 
 showRoute();
 </script>
